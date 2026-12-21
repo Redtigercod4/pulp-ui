@@ -80,4 +80,32 @@ describe('Integration: LoginClient', { tags: ['integration'] }, () => {
       LoginClient.login({ username: 'admin', password: 'password' }),
     ).rejects.toThrow();
   });
+
+  it('logout sends a DELETE request to end the session', async () => {
+    let method: string | null = null;
+    server.use(
+      http.delete('/pulp/api/v3/login/', ({ request }) => {
+        method = request.method;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    await expect(LoginClient.logout()).resolves.toBeUndefined();
+    expect(method).toStrictEqual('DELETE');
+  });
+
+  it('logout rejects with the status when there is no active session', async () => {
+    server.use(
+      http.delete('/pulp/api/v3/login/', () =>
+        HttpResponse.json(
+          {
+            detail: 'Not authenticated',
+          },
+          { status: 401 },
+        ),
+      ),
+    );
+
+    await expect(LoginClient.logout()).rejects.toMatchObject({ status: 401 });
+  });
 });

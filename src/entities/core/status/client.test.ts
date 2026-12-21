@@ -37,7 +37,9 @@ describe('Integration: StatusClient', { tags: ['integration'] }, () => {
       versions: [{ component: 'core', version: '3.112.0' }],
       isDatabaseConnected: true,
       onlineWorkerCount: 1,
+      onlineContentAppCount: 0,
       isRedisConnected: true,
+      storage: null,
     });
   });
 

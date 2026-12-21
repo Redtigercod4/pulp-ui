@@ -32,7 +32,9 @@ describe('Unit: status model', { tags: ['unit'] }, () => {
       versions: [{ component: 'core', version: '3.112.0' }],
       isDatabaseConnected: true,
       onlineWorkerCount: 2,
+      onlineContentAppCount: 0,
       isRedisConnected: true,
+      storage: null,
     });
   });
 
@@ -64,7 +66,9 @@ describe('Unit: status model', { tags: ['unit'] }, () => {
         versions: [],
         isDatabaseConnected: true,
         onlineWorkerCount: 0,
+        onlineContentAppCount: 0,
         isRedisConnected: null,
+        storage: null,
       }),
     ).toThrow('Status is read-only');
   });
@@ -76,5 +80,27 @@ describe('Unit: status model', { tags: ['unit'] }, () => {
         versions: 'not-an-array' as unknown as StatusResponse['versions'],
       }),
     ).toThrow();
+  });
+
+  it('decodes online_content_apps counts', () => {
+    const result = statusCodec.decode({
+      ...base,
+      online_content_apps: [{}],
+    });
+
+    expect(result.onlineContentAppCount).toStrictEqual(1);
+  });
+
+  it('decodes storage as null when not reported', () => {
+    expect(statusCodec.decode(base).storage).toBeNull();
+  });
+
+  it('decodes storage figures when reported', () => {
+    const result = statusCodec.decode({
+      ...base,
+      storage: { total: 1000, used: 720, free: 280 },
+    });
+
+    expect(result.storage).toStrictEqual({ total: 1000, used: 720, free: 280 });
   });
 });

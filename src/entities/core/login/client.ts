@@ -1,4 +1,8 @@
-import { loginRead, login as postLogin } from '@pulp-ui/sdk/core/login';
+import {
+  logout as deleteLogin,
+  loginRead,
+  login as postLogin,
+} from '@pulp-ui/sdk/core/login';
 import {
   type Credentials,
   type Login,
@@ -17,4 +21,8 @@ async function login(credentials: Credentials): Promise<Login> {
   );
 }
 
-export const LoginClient = { retrieve, login };
+async function logout(): Promise<void> {
+  return deleteLogin();
+}
+
+export const LoginClient = { retrieve, login, logout };
